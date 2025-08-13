@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Инвесторы и проекты</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2d3748 0%, #4a5568 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .legend {
+            background: #f8fafc;
+            padding: 20px 30px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .legend h3 {
+            color: #2d3748;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+        
+        .legend-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95rem;
+            color: #4a5568;
+        }
+        
+        .legend-circle {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .status-section {
+            margin-bottom: 40px;
+        }
+        
+        .status-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        
+        .investors-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+        
+        .investor-card {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        
+        .investor-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            border-color: #cbd5e0;
+        }
+        
+        .investor-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 15px;
+        }
+        
+        .projects {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .project-circle {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.6);
+            transition: all 0.2s ease;
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .project-circle:hover {
+            transform: scale(1.2);
+            border-color: rgba(255,255,255,0.9);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        
+        .project-circle[title]:hover::after {
+            content: attr(title);
+            position: absolute;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #2d3748;
+            color: white;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            z-index: 10;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        
+        .project-circle[title]:hover::before {
+            content: '';
+            position: absolute;
+            bottom: 115%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 5px solid transparent;
+            border-top-color: #2d3748;
+            z-index: 10;
+        }
+        
+        @media (max-width: 768px) {
+            .investors-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .legend-items {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Визуализация портфеля инвесторов</h1>
+            <p>Интерактивная таблица с цветовым кодированием проектов</p>
+        </div>
+        
+        <div class="legend">
+            <h3>Цветовая схема проектов:</h3>
+            <div class="legend-items">
+                <div class="legend-item">
+                    <div class="legend-circle" style="background-color: #22c55e;"></div>
+                    <span>Проекты развиваются в рамках установленной стратегии (8)</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-circle" style="background-color: #eab308;"></div>
+                    <span>Динамика проектов ниже ожидаемой (5)</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-circle" style="background-color: #ef4444;"></div>
+                    <span>Проекты не достигли поставленных целей (10)</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-circle" style="background-color: #e5e7eb;"></div>
+                    <span>Проекты в процессе реализации</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="content" id="content">
+            <!-- Контент будет загружен через JavaScript -->
+        </div>
+    </div>
+
+    <script>
+        // Данные инвесторов (будут загружены из анализа)
+        const investorData = [
+            {
+                "investor": "Бартюк Татьяна",
+                "status": "Действующий",
+                "projects": [
+                    {"name": "PJV", "color": "#e5e7eb"},
+                    {"name": "Школа ГАБ", "color": "#e5e7eb"},
+                    {"name": "Земля на Бали (Букит)", "color": "#eab308"},
+                    {"name": "Все Инструменты", "color": "#ef4444"}
+                ]
+            },
+            {
+                "investor": "Борисов Дмитрий",
+                "status": "Действующий",
+                "projects": [
+                    {"name": "Школа ГАБ", "color": "#e5e7eb"},
+                    {"name": "Технопарк. Склады", "color": "#eab308"},
+                    {"name": "Все Инструменты", "color": "#ef4444"},
+                    {"name": "Бани ЕрмолаевЪ", "color": "#22c55e"}
+                ]
+            },
+            {
+                "investor": "Гиря Василий",
+                "status": "Действующий",
+                "projects": [
+                    {"name": "Глемпинг Toteme в Убуде (Бали)", "color": "#ef4444"},
+                    {"name": "Земля на Бали (Букит)", "color": "#eab308"}
+                ]
+            },
+            {
+                "investor": "Григорьев Артем",
+                "status": "Действующий",
+                "projects": [
+                    {"name": "Бани ЕрмолаевЪ", "color": "#22c55e"}
+                ]
+            },
+            {
+                "investor": "Демин Феликс",
+                "status": "Действующий",
+                "projects": [
+                    {"name": "Технопарк. Склады", "color": "#eab308"},
+                    {"name": "Все Инструменты", "color": "#ef4444"}
+                ]
+            },
+            {
+                "investor": "Калетин Андрей",
+                "status": "Действующий",
+                "projects": [
+                    {"name": "Школа ГАБ", "color": "#e5e7eb"}
+                ]
+            },
+            {
+                "investor": "Касымгалиев Азат",
+                "status": "Действующий",
+                "projects": [
+                    {"name": "Технопарк. Склады", "color": "#eab308"}
+                ]
+            },
+            {
+                "investor": "Кожемякина Елена",
+                "status": "Действующий",
+                "projects": [
+                    {"name": "Манибокс", "color": "#ef4444"}
+                ]
+            },
+            {
+                "investor": "Колесник Сергей",
+                "status": "Действующий",
+                "projects": [
+                    {"name": "Маша и медведь", "color": "#ef4444"},
+                    {"name": "Глемпинг Toteme в Убуде (Бали)", "color": "#ef4444"},
+                    {"name": "UGC Ninja", "color": "#eab308"},
+                    {"name": "Zanoza", "color": "#ef4444"},
+                    {"name": "XtraLit", "color": "#22c55e"},
+                    {"name": "Uzum", "color": "#22c55e"},
+                    {"name": "Coding Invaders", "color": "#ef4444"},
+                    {"name": "Технопарк. Склады", "color": "#eab308"},
+                    {"name": "Манибокс", "color": "#ef4444"},
+                    {"name": "Крипта", "color": "#eab308"},
+                    {"name": "Колесник.Инвестиции", "color": "#22c55e"},
+                    {"name": "Земля на Бали (Букит)", "color": "#eab308"},
+                    {"name": "Все Инструменты", "color": "#ef4444"},
+                    {"name": "Бани ЕрмолаевЪ", "color": "#22c55e"}
+                ]
+            },
+            {
+                "investor": "Колмогоров Андрей",
+                "status": "Действующий",
+                "projects": [
+                    {"name": "Школа ГАБ", "color": "#e5e7eb"}
+                ]
+            },
+            {
+                "investor": "Ладнюк Данила",
+                "status": "Действующий",
+                "projects": [
+                    {"name": "Технопарк. Склады", "color": "#eab308"}
+                ]
+            },
+            {
+                "investor": "Лоскутов Владимир",
+                "status": "Действующий",
+                "projects": [
+                    {"name": "ГТК-холдинг", "color": "#22c55e"},
+                    {"name": "Глемпинг Toteme в Убуде (Бали)", "color": "#ef4444"},
+                    {"name": "Альфа Капитал", "color": "#e5e7eb"},
+                    {"name": "Uzum", "color": "#22c55e"},
+                    {"name": "Layer Zero", "color": "#ef4444"},
+                    {"name": "Школа ГАБ", "color": "#e5e7eb"},
+                    {"name": "Колесник.Инвестиции", "color": "#22c55e"},
+                    {"name": "Земля на Бали (Букит)", "color": "#eab308"},
+                    {"name": "Все Инструменты", "color": "#ef4444"},
+                    {"name": "Бани ЕрмолаевЪ", "color": "#22c55e"},
+                    {"name": "Апартаменты Сады Пекина", "color": "#ef4444"}
+                ]
+            },
+            {
+                "investor": "Ляшенко Михаил",
+                "status": "Действующий",
+                "projects": [
+                    {"name": "FaceRoom", "color": "#e5e7eb"},
+                    {"name": "Колесник.Инвестиции", "color": "#22c55e"},
+                    {"name": "Альфа Капитал", "color": "#e5e7eb"}
+                ]
+            },
+            {
+                "investor": "Макиенко Сергей",
+                "status": "Действующий",
+                "projects": [
+                    {"name": "Uzum", "color": "#22c55e"},
+                    {"name": "Земля на Бали (Букит)", "color": "#eab308"}
+                ]
+            },
+            {
+                "investor": "Мартюшев Максим",
+                "status": "Действующий",
+                "projects": [
+                    {"name": "Альфа Капитал", "color": "#e5e7eb"}
+                ]
+            },
+            {
+                "investor": "Мельников Алексей",
+                "status": "Действующий",
+                "projects": [
+                    {"name": "Школа ГАБ", "color": "#e5e7eb"},
+                    {"name": "Колесник.Инвестиции", "color": "#22c55e"}
+                ]
+            },
+            {
+                "investor": "Мухтаров Айвар",
+                "status": "Действующий",
+                "projects": [
+                    {"name": "Дома в Ульяновске", "color": "#22c55e"}
+                ]
+            },
+            {
+                "investor": "Рыченков Вячеслав",
+                "status": "Действующий",
+                "projects": [
+                    {"name": "Все Инструменты", "color": "#ef4444"},
+                    {"name": "Альфа Капитал", "color": "#e5e7eb"}
+                ]
+            },
+            {
+                "investor": "Скобеев Константин",
+                "status": "Действующий",
+                "projects": [
+                    {"name": "Школа ГАБ", "color": "#e5e7eb"},
+                    {"name": "Технопарк. Склады", "color": "#eab308"},
+                    {"name": "Колесник.Инвестиции", "color": "#22c55e"},
+                    {"name": "Все Инструменты", "color": "#ef4444"},
+                    {"name": "Апартаменты Сады Пекина", "color": "#ef4444"}
+                ]
+            },
+            {
+                "investor": "Соболев Александр",
+                "status": "Действующий",
+                "projects": [
+                    {"name": "Технопарк. Склады", "color": "#eab308"}
+                ]
+            },
+            {
+                "investor": "Старовойтов Александр",
+                "status": "Действующий",
+                "projects": [
+                    {"name": "Колесник.Инвестиции", "color": "#22c55e"},
+                    {"name": "Маша и медведь", "color": "#ef4444"},
+                    {"name": "Zanoza", "color": "#ef4444"},
+                    {"name": "Школа ГАБ", "color": "#e5e7eb"},
+                    {"name": "Технопарк. Склады", "color": "#eab308"},
+                    {"name": "Все Инструменты", "color": "#ef4444"}
+                ]
+            },
+            {
+                "investor": "Тамурка Дмитрий",
+                "status": "Действующий",
+                "projects": [
+                    {"name": "ГТК-холдинг", "color": "#22c55e"},
+                    {"name": "Апартаменты Сады Пекина", "color": "#ef4444"}
+                ]
+            },
+            {
+                "investor": "Тарасенко Антон",
+                "status": "Действующий",
+                "projects": [
+                    {"name": "Uzum", "color": "#22c55e"},
+                    {"name": "Школа ГАБ", "color": "#e5e7eb"},
+                    {"name": "Крипта", "color": "#eab308"},
+                    {"name": "Земля на Бали (Букит)", "color": "#eab308"},
+                    {"name": "Все Инструменты", "color": "#ef4444"},
+                    {"name": "Бани ЕрмолаевЪ", "color": "#22c55e"},
+                    {"name": "Апартаменты Сады Пекина", "color": "#ef4444"}
+                ]
+            },
+            {
+                "investor": "Тищенко Станислав",
+                "status": "Действующий",
+                "projects": [
+                    {"name": "FaceRoom", "color": "#e5e7eb"},
+                    {"name": "Coding Invaders", "color": "#ef4444"},
+                    {"name": "Школа ГАБ", "color": "#e5e7eb"},
+                    {"name": "Все Инструменты", "color": "#ef4444"},
+                    {"name": "Бани ЕрмолаевЪ", "color": "#22c55e"}
+                ]
+            },
+            {
+                "investor": "Чеботарев Алексей",
+                "status": "Действующий",
+                "projects": [
+                    {"name": "FitStars", "color": "#e5e7eb"},
+                    {"name": "PJV", "color": "#e5e7eb"}
+                ]
+            },
+            {
+                "investor": "Шашков Александр",
+                "status": "Действующий",
+                "projects": [
+                    {"name": "Все Инструменты", "color": "#ef4444"}
+                ]
+            },
+            {
+                "investor": "Шмелева Ирина",
+                "status": "Действующий",
+                "projects": [
+                    {"name": "FaceRoom", "color": "#e5e7eb"},
+                    {"name": "Школа ГАБ", "color": "#e5e7eb"},
+                    {"name": "Колесник.Инвестиции", "color": "#22c55e"}
+                ]
+            },
+            {
+                "investor": "Шмонов Алексей",
+                "status": "Действующий",
+                "projects": [
+                    {"name": "Маша и медведь", "color": "#ef4444"},
+                    {"name": "Технопарк. Склады", "color": "#eab308"}
+                ]
+            },
+            {
+                "investor": "Широковских Владимир",
+                "status": "Действующий",
+                "projects": [
+                    {"name": "Технопарк. Склады", "color": "#eab308"},
+                    {"name": "Дома в Ульяновске", "color": "#22c55e"}
+                ]
+            },
+            {
+                "investor": "Андросов Артем",
+                "status": "Совет директоров",
+                "projects": [
+                    {"name": "Школа ГАБ", "color": "#e5e7eb"},
+                    {"name": "Uzum", "color": "#22c55e"},
+                    {"name": "Земля на Бали (Букит)", "color": "#eab308"},
+                    {"name": "Все Инструменты", "color": "#ef4444"},
+                    {"name": "Апартаменты Сады Пекина", "color": "#ef4444"}
+                ]
+            },
+            {
+                "investor": "Баев Всеволод",
+                "status": "Совет директоров",
+                "projects": [
+                    {"name": "FitStars", "color": "#e5e7eb"},
+                    {"name": "Апартаменты Сады Пекина", "color": "#ef4444"},
+                    {"name": "Глемпинг Toteme в Убуде (Бали)", "color": "#ef4444"},
+                    {"name": "UGC Ninja", "color": "#eab308"},
+                    {"name": "Uzum", "color": "#22c55e"},
+                    {"name": "Layer Zero", "color": "#ef4444"},
+                    {"name": "Coding Invaders", "color": "#ef4444"},
+                    {"name": "Badria (БАДы)", "color": "#ef4444"},
+                    {"name": "Технопарк. Склады", "color": "#eab308"},
+                    {"name": "Техно-Диггер", "color": "#ef4444"},
+                    {"name": "Манибокс", "color": "#ef4444"},
+                    {"name": "Колесник.Инвестиции", "color": "#22c55e"},
+                    {"name": "Земля на Бали (Букит)", "color": "#eab308"},
+                    {"name": "Все Инструменты", "color": "#ef4444"},
+                    {"name": "Бани ЕрмолаевЪ", "color": "#22c55e"}
+                ]
+            },
+            {
+                "investor": "Дашкиев Михаил",
+                "status": "Совет директоров",
+                "projects": [
+                    {"name": "Технопарк. Склады", "color": "#eab308"},
+                    {"name": "Дома в Ульяновске", "color": "#22c55e"},
+                    {"name": "Все Инструменты", "color": "#ef4444"}
+                ]
+            },
+            {
+                "investor": "Калашников Андрей",
+                "status": "Совет директоров",
+                "projects": [
+                    {"name": "Дома в Ульяновске", "color": "#22c55e"},
+                    {"name": "Все Инструменты", "color": "#ef4444"}
+                ]
+            },
+            {
+                "investor": "Ларионов Евгений",
+                "status": "Совет директоров",
+                "projects": [
+                    {"name": "FitStars", "color": "#e5e7eb"},
+                    {"name": "Музей УК", "color": "#22c55e"},
+                    {"name": "PJV", "color": "#e5e7eb"},
+                    {"name": "UGC Ninja", "color": "#eab308"},
+                    {"name": "Layer Zero", "color": "#ef4444"},
+                    {"name": "Badria (БАДы)", "color": "#ef4444"},
+                    {"name": "Техно-Диггер", "color": "#ef4444"},
+                    {"name": "Земля на Бали (Букит)", "color": "#eab308"},
+                    {"name": "ГТК-холдинг", "color": "#22c55e"},
+                    {"name": "Глемпинг Toteme в Убуде (Бали)", "color": "#ef4444"},
+                    {"name": "Все Инструменты", "color": "#ef4444"},
+                    {"name": "Апартаменты Сады Пекина", "color": "#ef4444"}
+                ]
+            },
+            {
+                "investor": "Лашков Евгений",
+                "status": "Совет директоров",
+                "projects": [
+                    {"name": "Uzum", "color": "#22c55e"},
+                    {"name": "Layer Zero", "color": "#ef4444"},
+                    {"name": "Манибокс", "color": "#ef4444"},
+                    {"name": "Земля на Бали (Букит)", "color": "#eab308"}
+                ]
+            },
+            {
+                "investor": "Мгеладзе Игорь",
+                "status": "Совет директоров",
+                "projects": [
+                    {"name": "Технопарк. Склады", "color": "#eab308"},
+                    {"name": "Все Инструменты", "color": "#ef4444"},
+                    {"name": "Апартаменты Сады Пекина", "color": "#ef4444"}
+                ]
+            }
+        ];
+
+        function sortProjectsByColor(projects) {
+            // Определяем порядок цветов: зеленые, желтые, красные, белые
+            const colorOrder = {
+                '#22c55e': 1, // зеленые
+                '#eab308': 2,  // желтые
+                '#ef4444': 3,  // красные
+                '#e5e7eb': 4   // белые/серые
+            };
+            
+            return projects.sort((a, b) => {
+                return colorOrder[a.color] - colorOrder[b.color];
+            });
+        }
+
+        function renderInvestors() {
+            const content = document.getElementById('content');
+            
+            // Группируем по статусу
+            const activeInvestors = investorData.filter(inv => inv.status === 'Действующий');
+            const boardMembers = investorData.filter(inv => inv.status === 'Совет директоров');
+            
+            content.innerHTML = `
+                <div class="status-section">
+                    <div class="status-title">💼 Действующие инвесторы (${activeInvestors.length})</div>
+                    <div class="investors-grid">
+                        ${activeInvestors.map(investor => `
+                            <div class="investor-card">
+                                <div class="investor-name">${investor.investor}</div>
+                                <div class="projects">
+                                    ${sortProjectsByColor(investor.projects).map(project => `
+                                        <div class="project-circle" 
+                                             style="background-color: ${project.color};" 
+                                             title="${project.name}">
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+                
+                <div class="status-section">
+                    <div class="status-title">🏛️ Совет директоров (${boardMembers.length})</div>
+                    <div class="investors-grid">
+                        ${boardMembers.map(investor => `
+                            <div class="investor-card">
+                                <div class="investor-name">${investor.investor}</div>
+                                <div class="projects">
+                                    ${sortProjectsByColor(investor.projects).map(project => `
+                                        <div class="project-circle" 
+                                             style="background-color: ${project.color};" 
+                                             title="${project.name}">
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', renderInvestors);
+    </script>
+</body>
+</html>
